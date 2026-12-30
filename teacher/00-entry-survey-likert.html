@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Вхідна анкета (шкала Лікерта 1–5) | Еко-Детективи · STEM-хаб</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .likert-btn input:checked + span {
+      background-color: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+    }
+    .likert-btn span {
+      transition: all 0.15s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Навігація назад до хабу -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <a href="../index.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition shadow-sm">
+        ← На головну (STEM-хаб)
+      </a>
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
+        <span>Констатувальний етап</span>
+        <span>•</span>
+        <span>10–11 класи НУШ</span>
+      </div>
+    </div>
+
+    <!-- Шапка -->
+    <header class="bg-gradient-to-br from-slate-900 via-teal-950 to-emerald-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg space-y-3">
+      <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/30 text-emerald-200 text-xs font-semibold uppercase tracking-wide">
+        <span>Діагностика 360°</span>
+        <span>•</span>
+        <span>Шкала Лікерта 1–5</span>
+        <span>•</span>
+        <span>STEM-проєкт «Еко-Детективи»</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+        Вхідна анкета мотивації та дослідницьких навичок
+      </h1>
+      <p class="text-emerald-100/90 text-sm sm:text-base leading-relaxed max-w-2xl">
+        Анкета анонімна, оцінки за неї не ставляться. Оцініть кожне твердження від <strong>1</strong> («повністю не згоден(-на)») до <strong>5</strong> («повністю згоден(-на)»). Дані зберігаються локально у браузері та експортуються у CSV для статистичної обробки.
+      </p>
+    </header>
+
+    <!-- Форма анкети -->
+    <form id="surveyForm" class="space-y-6">
+
+      <!-- Паспорт учасника (анонімний код) -->
+      <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label for="participantCode" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+            Анонімний код учасника *
+          </label>
+          <input id="participantCode" type="text" required placeholder="Напр.: ОЛ-14" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+          <p class="text-[11px] text-slate-500 mt-1">Перші 2 літери імені + день народження</p>
+        </div>
+        <div>
+          <label for="classGroup" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+            Клас / Група *
+          </label>
+          <input id="classGroup" type="text" required placeholder="Напр.: 10-А (ЕГ)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        </div>
+        <div>
+          <label for="surveyStage" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+            Етап опитування
+          </label>
+          <select id="surveyStage" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-slate-50 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+            <option value="Вхідна (констатувальний)">Вхідна (констатувальний етап)</option>
+            <option value="Вихідна (контрольний)">Вихідна (контрольний етап)</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Легенда шкали -->
+      <div class="bg-white rounded-2xl px-4 py-3 border border-slate-200 shadow-sm flex flex-wrap justify-between gap-2 text-xs text-slate-600">
+        <span><strong>1</strong> — Повністю не згоден(-на)</span>
+        <span><strong>2</strong> — Скоріше не згоден(-на)</span>
+        <span><strong>3</strong> — Нейтрально / вагаюся</span>
+        <span><strong>4</strong> — Скоріше згоден(-на)</span>
+        <span><strong>5</strong> — Повністю згоден(-на)</span>
+      </div>
+
+      <!-- Контейнер для блоків питань -->
+      <div id="questionsContainer" class="space-y-6"></div>
+
+      <!-- Кнопки дій -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
+        <span class="text-xs text-slate-500">Усі 16 тверджень є обов’язковими для коректного розрахунку рівнів.</span>
+        <button type="submit" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition shadow-sm">
+          Завершити та розрахувати результат
+        </button>
+      </div>
+    </form>
+
+    <!-- Блок результатів (з'являється після сабміту) -->
+    <section id="resultSection" class="hidden bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-emerald-200 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase mb-1">
+            Результат сформовано
+          </span>
+          <h2 class="text-xl font-extrabold text-slate-900">Зведення за 4 критеріями компетентності</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Зворотні питання (№6 і №14) автоматично перекодовано за формулою <code>6 − бал</code>.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="exportCurrentCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700 transition">
+            ⬇ Експорт у CSV (Excel)
+          </button>
+          <button type="button" onclick="copyResult()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition">
+            📋 Копіювати
+          </button>
+        </div>
+      </div>
+
+      <div id="resultCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      <div id="overallBanner" class="p-4 rounded-2xl bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3"></div>
+    </section>
+
+    <!-- Локальний журнал відповідей (для вчителя / тестування) -->
+    <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Збережені анкети на цьому пристрої</h2>
+          <p class="text-xs text-slate-500">Автоматично зберігаються у <code>localStorage</code> браузера.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="exportAllCSV()" class="px-3.5 py-2 rounded-xl bg-sky-600 text-white text-xs font-semibold hover:bg-sky-700 transition">
+            ⬇ Експортувати всі записи (CSV)
+          </button>
+          <button type="button" onclick="clearSaved()" class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100 transition">
+            Очистити
+          </button>
+        </div>
+      </div>
+      <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="bg-slate-100 text-slate-600 uppercase text-[11px]">
+            <tr>
+              <th class="px-3 py-2.5 font-bold">Код</th>
+              <th class="px-3 py-2.5 font-bold">Клас</th>
+              <th class="px-3 py-2.5 font-bold">Етап</th>
+              <th class="px-3 py-2.5 font-bold">Сер. бал</th>
+              <th class="px-3 py-2.5 font-bold">Рівень</th>
+              <th class="px-3 py-2.5 font-bold">Дата</th>
+            </tr>
+          </thead>
+          <tbody id="savedTableBody" class="divide-y divide-slate-200 bg-white">
+            <tr><td colspan="6" class="px-3 py-5 text-center text-slate-400">Поки немає збережених анкет.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-slate-400 py-4">
+      STEM-хаб природничих наук (10–11 класи НУШ) • Діагностичний інструментарій до Розділу 3.2 магістерської роботи
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'stem_hub_likert_survey_v1';
+
+    const BLOCKS = [
+      {
+        id: 'b1',
+        title: 'Блок 1. Мотиваційно-ціннісний критерій',
+        items: [
+          { id: 1, text: 'Мені цікаво досліджувати складні природничі явища та знаходити відповіді на практичні виклики.', reverse: false },
+          { id: 2, text: 'Я розумію, як знання з фізики, хімії та біології застосовуються в реальному житті та сучасних технологіях.', reverse: false },
+          { id: 3, text: 'Виконання практичних і проєктних завдань у цифровому форматі підвищує мою зацікавленість предметом.', reverse: false },
+          { id: 4, text: 'Я усвідомлюю власну відповідальність за збереження довкілля та сталий розвиток.', reverse: false }
+        ]
+      },
+      {
+        id: 'b2',
+        title: 'Блок 2. Когнітивно-аналітичний критерій (критичне мислення)',
+        items: [
+          { id: 5, text: 'Я вмію порівнювати теоретичні прогнози з реальними або віртуальними експериментальними даними.', reverse: false },
+          { id: 6, text: 'Я зазвичай довіряю відповідям чат-ботів (ШІ) і рідко перевіряю їх за підручником чи симулятором.', reverse: true },
+          { id: 7, text: 'Я можу помітити логічну або наукову помилку («галюцинацію») у тексті, згенерованому штучним інтелектом.', reverse: false },
+          { id: 8, text: 'Мені вдається пояснити причинно-наслідкові зв’язки між різними природничими науками (фізика + хімія + екологія).', reverse: false }
+        ]
+      },
+      {
+        id: 'b3',
+        title: 'Блок 3. Діяльнісно-моделюючий критерій (симуляції та ШІ)',
+        items: [
+          { id: 9, text: 'Інтерактивні веб-симулятори (PhET, Vascak.cz, авторські міні-лабораторії) допомагають мені краще зрозуміти процеси, які неможливо побачити вживу.', reverse: false },
+          { id: 10, text: 'Я впевнено змінюю параметри в симуляторах, збираю числові дані в таблиці та будую за ними висновки.', reverse: false },
+          { id: 11, text: 'Я вмію формулювати чіткі структуровані запити (промпти) до ШІ як до наукового консультанта, а не просто копіювати умову задачі.', reverse: false },
+          { id: 12, text: 'Робота зі спільним цифровим простором («Живий Дослідницький Лог» / Google Workspace) робить командну взаємодію прозорою та зручною.', reverse: false }
+        ]
+      },
+      {
+        id: 'b4',
+        title: 'Блок 4. Рефлексивно-етичний критерій (академічна доброчесність)',
+        items: [
+          { id: 13, text: 'Я чітко розрізняю доброчесне використання ШІ (пошук ідей, перевірка гіпотез) і списування.', reverse: false },
+          { id: 14, text: 'Мені складно аргументовано захищати власні висновки в дискусії або спростовувати помилкове твердження опонента.', reverse: true },
+          { id: 15, text: 'Я вмію об’єктивно оцінювати власний внесок і роботу своєї команди під час проєкту.', reverse: false },
+          { id: 16, text: 'Мені комфортно виступати в ролі рецензента (Senior Reviewer), який перевіряє й удосконалює згенерований матеріал.', reverse: false }
+        ]
+      }
+    ];
+
+    function renderQuestions() {
+      const container = document.getElementById('questionsContainer');
+      container.innerHTML = BLOCKS.map(block => `
+        <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">${block.title}</h2>
+          <div class="space-y-4">
+            ${block.items.map(item => `
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-2 border-b border-slate-50 last:border-0">
+                <div class="text-sm text-slate-800 sm:pr-4 flex-1">
+                  <span class="font-bold text-slate-400 mr-1.5">${item.id}.</span>
+                  ${item.text}
+                  ${item.reverse ? '<span class="ml-1.5 inline-block px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold uppercase align-middle">зворотне</span>' : ''}
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${[1, 2, 3, 4, 5].map(val => `
+                    <label class="likert-btn cursor-pointer">
+                      <input type="radio" name="q${item.id}" value="${val}" required class="sr-only" />
+                      <span class="w-10 h-10 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-sm font-bold text-slate-700">
+                        ${val}
+                      </span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `).join('');
+    }
+
+    function getLevel(score) {
+      if (score >= 4.2) return { label: 'Високий', color: 'text-emerald-400' };
+      if (score >= 3.4) return { label: 'Достатній', color: 'text-sky-400' };
+      if (score >= 2.6) return { label: 'Середній', color: 'text-amber-400' };
+      return { label: 'Низький', color: 'text-rose-400' };
+    }
+
+    let lastResult = null;
+    let savedRecords = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+    document.getElementById('surveyForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const code = document.getElementById('participantCode').value.trim();
+      const group = document.getElementById('classGroup').value.trim();
+      const stage = document.getElementById('surveyStage').value;
+
+      const rawAnswers = {};
+      const recodedAnswers = {};
+      const blockAvgs = {};
+
+      let totalSum = 0;
+      let totalCount = 0;
+
+      BLOCKS.forEach(block => {
+        let bSum = 0;
+        block.items.forEach(item => {
+          const val = Number(document.querySelector(`input[name="q${item.id}"]:checked`).value);
+          rawAnswers['q' + item.id] = val;
+          const recoded = item.reverse ? (6 - val) : val;
+          recodedAnswers['q' + item.id] = recoded;
+          bSum += recoded;
+          totalSum += recoded;
+          totalCount++;
+        });
+        blockAvgs[block.id] = Number((bSum / block.items.length).toFixed(2));
+      });
+
+      const overallAvg = Number((totalSum / totalCount).toFixed(2));
+      const level = getLevel(overallAvg);
+
+      lastResult = {
+        code,
+        group,
+        stage,
+        date: new Date().toLocaleDateString('uk-UA'),
+        blockAvgs,
+        overallAvg,
+        level: level.label,
+        rawAnswers,
+        recodedAnswers
+      };
+
+      savedRecords.push(lastResult);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedRecords));
+
+      showResult(lastResult, level);
+      renderSavedTable();
+    });
+
+    function showResult(res, level) {
+      const sec = document.getElementById('resultSection');
+      sec.classList.remove('hidden');
+
+      const names = {
+        b1: 'Мотиваційно-ціннісний',
+        b2: 'Когнітивно-аналітичний',
+        b3: 'Діяльнісно-моделюючий',
+        b4: 'Рефлексивно-етичний'
+      };
+
+      document.getElementById('resultCards').innerHTML = Object.entries(names).map(([k, title]) => `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+          <div class="text-[11px] font-bold uppercase text-slate-500">${title}</div>
+          <div class="text-2xl font-extrabold text-slate-900 mt-1">${res.blockAvgs[k].toFixed(2)}</div>
+          <div class="text-[11px] text-slate-500">із 5.00 балів</div>
+        </div>
+      `).join('');
+
+      document.getElementById('overallBanner').innerHTML = `
+        <div>
+          <div class="text-xs text-slate-400 uppercase font-semibold">Учасник: ${res.code} (${res.group}) • ${res.stage}</div>
+          <div class="text-lg font-bold mt-0.5">Середній інтегральний бал: <span class="font-mono text-2xl text-white">${res.overallAvg.toFixed(2)}</span> / 5.00</div>
+        </div>
+        <div class="text-right">
+          <div class="text-xs text-slate-400 uppercase">Рівень компетентності</div>
+          <div class="text-xl font-extrabold ${level.color}">${level.label}</div>
+        </div>
+      `;
+
+      sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderSavedTable() {
+      const tbody = document.getElementById('savedTableBody');
+      if (savedRecords.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="px-3 py-5 text-center text-slate-400">Поки немає збережених анкет.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = savedRecords.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 font-bold text-slate-900">${r.code}</td>
+          <td class="px-3 py-2 text-slate-700">${r.group}</td>
+          <td class="px-3 py-2 text-slate-600">${r.stage}</td>
+          <td class="px-3 py-2 font-mono font-bold text-emerald-700">${r.overallAvg.toFixed(2)}</td>
+          <td class="px-3 py-2 font-semibold text-slate-800">${r.level}</td>
+          <td class="px-3 py-2 text-slate-500">${r.date}</td>
+        </tr>
+      `).join('');
+    }
+
+    function recordsToCSV(list) {
+      const qHeaders = [];
+      for (let i = 1; i <= 16; i++) qHeaders.push(`Q${i}_raw`);
+      for (let i = 1; i <= 16; i++) qHeaders.push(`Q${i}_recoded`);
+      const header = ['Код', 'Клас', 'Етап', 'Дата', 'Блок1', 'Блок2', 'Блок3', 'Блок4', 'Сер_бал', 'Рівень', ...qHeaders];
+
+      const rows = list.map(r => {
+        const qRaw = [];
+        const qRec = [];
+        for (let i = 1; i <= 16; i++) {
+          qRaw.push(r.rawAnswers['q' + i]);
+          qRec.push(r.recodedAnswers['q' + i]);
+        }
+        return [
+          r.code, r.group, r.stage, r.date,
+          r.blockAvgs.b1, r.blockAvgs.b2, r.blockAvgs.b3, r.blockAvgs.b4,
+          r.overallAvg, r.level, ...qRaw, ...qRec
+        ].map(x => `"${String(x).replace(/"/g, '""')}"`).join(';');
+      });
+
+      return '﻿' + [header.join(';'), ...rows].join('
+');
+    }
+
+    function downloadCSV(csv, filename) {
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCurrentCSV() {
+      if (!lastResult) return;
+      downloadCSV(recordsToCSV([lastResult]), `anketa_${lastResult.code}.csv`);
+    }
+
+    function exportAllCSV() {
+      if (savedRecords.length === 0) {
+        alert('Немає збережених анкет для експорту.');
+        return;
+      }
+      downloadCSV(recordsToCSV(savedRecords), 'anketa_all_results.csv');
+    }
+
+    function copyResult() {
+      if (!lastResult) return;
+      const txt = `Анкета (${lastResult.stage}) | Код: ${lastResult.code} (${lastResult.group}) | ` +
+        `Б1: ${lastResult.blockAvgs.b1}, Б2: ${lastResult.blockAvgs.b2}, Б3: ${lastResult.blockAvgs.b3}, Б4: ${lastResult.blockAvgs.b4} | ` +
+        `Середній бал: ${lastResult.overallAvg} (${lastResult.level})`;
+      navigator.clipboard.writeText(txt).then(() => {
+        alert('Результат скопійовано!');
+      });
+    }
+
+    function clearSaved() {
+      if (!confirm('Очистити всі збережені анкети на цьому пристрої?')) return;
+      savedRecords = [];
+      localStorage.removeItem(STORAGE_KEY);
+      renderSavedTable();
+    }
+
+    renderQuestions();
+    renderSavedTable();
+  </script>
+</body>
+</html>
