@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Лабораторія біоенергетики: Фотосинтез і клітинне дихання (10–11 клас) | STEM-хаб</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    input[type="range"] {
+      accent-color: #10b981;
+    }
+    .tab-btn.active {
+      background-color: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0px) scale(0.9); opacity: 0.9; }
+      100% { transform: translateY(-62px) scale(1.1); opacity: 0; }
+    }
+    .bubble {
+      animation: floatUp 2.2s linear infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- Навігація назад до хабу -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <a href="../index.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition shadow-sm">
+        ← На головну (STEM-хаб)
+      </a>
+      <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+        <span class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800">Орієнтир: PhET / Labster / PhysicsLens</span>
+        <span class="px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800">Біологія • Хімія • Екологія (10–11 клас)</span>
+      </div>
+    </div>
+
+    <!-- Шапка симулятора -->
+    <header class="bg-gradient-to-br from-emerald-950 via-teal-900 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
+      <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-emerald-400/20 blur-2xl pointer-events-none"></div>
+      <div class="absolute right-24 -bottom-16 w-48 h-48 rounded-full bg-amber-400/15 blur-2xl pointer-events-none"></div>
+      <div class="relative flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+        <div class="space-y-2.5 max-w-3xl">
+          <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/30 text-emerald-200 text-xs font-semibold uppercase tracking-wide">
+            <span>Флагманський симулятор №5 (Для вчителя та учнів)</span>
+            <span>•</span>
+            <span>teacher/05-bioenergetics-sim.html</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+            Лабораторія біоенергетики: <span class="text-emerald-400">Фотосинтез і клітинне дихання</span>
+          </h1>
+          <p class="text-emerald-100/90 text-sm sm:text-base leading-relaxed">
+            Досліджуйте лімітуючі фактори фотосинтезу (закон Лібіха), точку світлової компенсації, баланс <strong>O₂ / CO₂</strong> та синтез <strong>АТФ</strong> у режимі реального часу. Використовуйте <strong>«Сліпий дослід»</strong> для індивідуальних завдань (<em>Anti-AI Design</em>).
+          </p>
+        </div>
+        <div class="flex items-center gap-3 self-start md:self-center shrink-0">
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-4 py-3 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-emerald-200 font-medium">Оптимум T</div>
+            <div class="text-xl font-bold text-white">~25 °C</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-4 py-3 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-emerald-200 font-medium">Баланс O₂</div>
+            <div id="headerBalance" class="text-xl font-bold text-emerald-300 tabular-nums">+0.0</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Перемикач вкладок -->
+    <div class="flex flex-wrap gap-2">
+      <button type="button" onclick="switchTab('lab')" id="tab-lab" class="tab-btn active px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold transition">
+        🔬 Віртуальна лабораторія
+      </button>
+      <button type="button" onclick="switchTab('chart')" id="tab-chart" class="tab-btn px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-bold hover:bg-slate-50 transition">
+        📈 Графік та журнал CSV
+      </button>
+      <button type="button" onclick="switchTab('debug')" id="tab-debug" class="tab-btn px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-bold hover:bg-slate-50 transition">
+        🛡️ Anti-AI: Reflective Debugging
+      </button>
+      <button type="button" onclick="switchTab('teacher')" id="tab-teacher" class="tab-btn px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-bold hover:bg-slate-50 transition">
+        📋 Методика для вчителя
+      </button>
+    </div>
+
+    <!-- ВКЛАДКА 1: ВІРТУАЛЬНА ЛАБОРАТОРІЯ -->
+    <div id="panel-lab" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Ліва колонка: Керування параметрами -->
+        <section class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Панель керування</h2>
+              <p class="text-xs text-slate-500">Змінюйте фактори середовища для моделі рослини (елодея)</p>
+            </div>
+            <button type="button" onclick="toggleBlindMode()" id="blindBtn" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold hover:bg-amber-200 transition">
+              🎲 Сліпий дослід: ВИМК
+            </button>
+          </div>
+
+          <!-- Пресети -->
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="applyPreset('night')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-white hover:bg-slate-700 transition">
+              🌙 Ніч (дихання)
+            </button>
+            <button type="button" onclick="applyPreset('comp')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-100 text-sky-900 border border-sky-200 hover:bg-sky-200 transition">
+              ⚖️ Компенсація
+            </button>
+            <button type="button" onclick="applyPreset('opt')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-100 text-emerald-900 border border-emerald-200 hover:bg-emerald-200 transition">
+              ☀️ Оптимум
+            </button>
+            <button type="button" onclick="applyPreset('heat')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-100 text-rose-900 border border-rose-200 hover:bg-rose-200 transition">
+              🔥 Тепловий стрес
+            </button>
+          </div>
+
+          <!-- Освітленість I -->
+          <div class="space-y-1.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+            <div class="flex justify-between text-sm">
+              <label for="lightSlider" class="font-semibold text-slate-700">Освітленість (<i>I</i>):</label>
+              <span class="font-mono font-bold text-amber-600"><span id="lightVal">600</span> мкмоль/(м²·с)</span>
+            </div>
+            <input id="lightSlider" type="range" min="0" max="1500" step="25" value="600" class="w-full" oninput="updateSim()" />
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span>0 (темрява)</span><span>750</span><span>1500 (яскраве)</span>
+            </div>
+          </div>
+
+          <!-- Концентрація CO2 -->
+          <div class="space-y-1.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+            <div class="flex justify-between text-sm">
+              <label for="co2Slider" class="font-semibold text-slate-700">Концентрація CO₂:</label>
+              <span class="font-mono font-bold text-sky-700"><span id="co2Val">420</span> ppm</span>
+            </div>
+            <input id="co2Slider" type="range" min="50" max="1200" step="10" value="420" class="w-full" oninput="updateSim()" />
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span>50 (дефіцит)</span><span>420 (2026 р.)</span><span>1200 (збагачення)</span>
+            </div>
+          </div>
+
+          <!-- Температура T -->
+          <div class="space-y-1.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+            <div class="flex justify-between text-sm">
+              <label for="tempSlider" class="font-semibold text-slate-700">Температура (<i>T</i>):</label>
+              <span class="font-mono font-bold text-rose-600"><span id="tempVal">25</span> °C</span>
+            </div>
+            <input id="tempSlider" type="range" min="5" max="45" step="1" value="25" class="w-full" oninput="updateSim()" />
+            <div class="flex justify-between text-[11px] text-slate-400">
+              <span>5 °C (холод)</span><span>25 °C (оптимум)</span><span>45 °C (денатурація)</span>
+            </div>
+          </div>
+
+          <!-- Спектр світла -->
+          <div class="space-y-1.5">
+            <label for="spectrumSelect" class="block text-sm font-semibold text-slate-700">Спектр світла (поглинання хлорофілом):</label>
+            <select id="spectrumSelect" onchange="updateSim()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-slate-50 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+              <option value="white">Біле світло (повний спектр, η = 1.00)</option>
+              <option value="red">Червоне світло (660 нм, пік хлорофілу, η = 1.08)</option>
+              <option value="blue">Синє світло (430 нм, пік хлорофілу, η = 0.96)</option>
+              <option value="green">Зелене світло (540 нм, слабке поглинання, η = 0.25)</option>
+            </select>
+          </div>
+
+          <!-- Режим Сліпого досліду -->
+          <div id="blindBox" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2.5">
+            <div class="text-xs font-bold uppercase text-amber-900">Визначте прихований лімітуючий фактор середовища</div>
+            <div class="flex gap-2">
+              <select id="blindGuess" class="flex-1 px-3 py-2 rounded-xl border border-amber-300 text-xs sm:text-sm bg-white">
+                <option value="">— Оберіть фактор —</option>
+                <option value="light">Низька освітленість</option>
+                <option value="co2">Дефіцит CO₂</option>
+                <option value="temp">Неоптимальна температура</option>
+                <option value="green">Зелений спектр (слабке поглинання)</option>
+              </select>
+              <button type="button" onclick="checkBlindFactor()" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition">
+                Перевірити
+              </button>
+            </div>
+            <div id="blindFeedback" class="text-xs font-semibold"></div>
+          </div>
+
+          <!-- Кнопка запису -->
+          <button type="button" onclick="recordMeasurement()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition">
+            + Записати вимірювання в журнал (Слайд 4 Логу)
+          </button>
+        </section>
+
+        <!-- Права колонка: Візуалізація + Метрики -->
+        <section class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between gap-5">
+          <!-- Картки показників -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center">
+              <div class="text-[11px] font-bold uppercase text-emerald-700">Фотосинтез (P)</div>
+              <div id="mPhoto" class="text-xl font-extrabold text-emerald-900 tabular-nums mt-0.5">0.0</div>
+              <div class="text-[10px] text-emerald-600">мкмоль O₂/хв</div>
+            </div>
+            <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 text-center">
+              <div class="text-[11px] font-bold uppercase text-rose-700">Дихання (R)</div>
+              <div id="mResp" class="text-xl font-extrabold text-rose-900 tabular-nums mt-0.5">0.0</div>
+              <div class="text-[10px] text-rose-600">мкмоль O₂/хв</div>
+            </div>
+            <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3 text-center">
+              <div class="text-[11px] font-bold uppercase text-sky-700">Нетто O₂ (P−R)</div>
+              <div id="mNet" class="text-xl font-extrabold text-sky-900 tabular-nums mt-0.5">0.0</div>
+              <div class="text-[10px] text-sky-600">мкмоль/хв</div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-center">
+              <div class="text-[11px] font-bold uppercase text-amber-700">Чистий синтез АТФ</div>
+              <div id="mATP" class="text-xl font-extrabold text-amber-900 tabular-nums mt-0.5">0</div>
+              <div class="text-[10px] text-amber-600">ум. од./хв</div>
+            </div>
+          </div>
+
+          <!-- Статус точки компенсації та лімітуючого фактора -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 text-white rounded-2xl px-4 py-3 text-xs sm:text-sm">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400" id="statusDot"></span>
+              <span id="statusText" class="font-semibold">Активний фотосинтез: рослина накопичує біомасу та виділяє O₂</span>
+            </div>
+            <span id="limitingBadge" class="px-2.5 py-1 rounded-lg bg-white/10 text-amber-300 font-bold text-xs">
+              Лімітує: Освітленість
+            </span>
+          </div>
+
+          <!-- SVG Сцена: Лампа + Акваріум з елодеєю + Бульбашки O2 -->
+          <div class="bg-slate-950 rounded-2xl border border-slate-800 p-4 flex items-center justify-center relative overflow-hidden">
+            <svg viewBox="0 0 600 280" class="w-full h-auto max-h-[290px]">
+              <!-- Промінь світла від лампи -->
+              <polygon id="lightBeam" points="95,120 265,60 265,240" fill="#fde047" opacity="0.25" />
+
+              <!-- Лампа -->
+              <g transform="translate(55, 110)">
+                <rect x="-18" y="-20" width="36" height="40" rx="8" fill="#475569" stroke="#94a3b8" stroke-width="2" />
+                <circle id="lampBulb" cx="24" cy="0" r="18" fill="#fef08a" />
+                <text x="0" y="42" text-anchor="middle" font-size="11" fill="#cbd5e1" font-weight="600">Джерело світла</text>
+              </g>
+
+              <!-- Пробірка / акваріум з водою -->
+              <rect x="250" y="40" width="180" height="210" rx="18" fill="#0f172a" stroke="#64748b" stroke-width="3" />
+              <!-- Вода -->
+              <rect x="254" y="65" width="172" height="181" rx="14" fill="#0284c7" opacity="0.32" />
+
+              <!-- Рослина (елодея) -->
+              <g id="plantGroup" transform="translate(340, 238)">
+                <path d="M 0 0 Q -8 -45 4 -95 T -2 -150" stroke="#22c55e" stroke-width="6" fill="none" stroke-linecap="round" />
+                <ellipse cx="-14" cy="-32" rx="13" ry="6" transform="rotate(-28 -14 -32)" fill="#4ade80" />
+                <ellipse cx="14" cy="-42" rx="13" ry="6" transform="rotate(24 14 -42)" fill="#22c55e" />
+                <ellipse cx="-16" cy="-68" rx="14" ry="6" transform="rotate(-24 -16 -68)" fill="#16a34a" />
+                <ellipse cx="15" cy="-82" rx="14" ry="6" transform="rotate(28 15 -82)" fill="#4ade80" />
+                <ellipse cx="-14" cy="-108" rx="12" ry="5" transform="rotate(-30 -14 -108)" fill="#22c55e" />
+                <ellipse cx="12" cy="-124" rx="12" ry="5" transform="rotate(22 12 -124)" fill="#4ade80" />
+              </g>
+
+              <!-- Контейнер для бульбашок O2 -->
+              <g id="bubblesLayer"></g>
+
+              <!-- Реакції справа -->
+              <g transform="translate(455, 78)">
+                <rect x="0" y="0" width="130" height="145" rx="12" fill="#1e293b" stroke="#334155" />
+                <text x="12" y="24" font-size="11" font-weight="700" fill="#34d399">Фотосинтез:</text>
+                <text x="12" y="42" font-size="10" fill="#cbd5e1">6CO₂ + 6H₂O →</text>
+                <text x="12" y="56" font-size="10" fill="#cbd5e1">C₆H₁₂O₆ + 6O₂↑</text>
+                <line x1="12" y1="74" x2="118" y2="74" stroke="#334155" />
+                <text x="12" y="96" font-size="11" font-weight="700" fill="#fb7185">Дихання:</text>
+                <text x="12" y="114" font-size="10" fill="#cbd5e1">C₆H₁₂O₆ + 6O₂ →</text>
+                <text x="12" y="128" font-size="10" fill="#cbd5e1">6CO₂ + 6H₂O + АТФ</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ВКЛАДКА 2: ГРАФІК ТА ЖУРНАЛ CSV -->
+    <div id="panel-chart" class="hidden space-y-6">
+      <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Світлова крива фотосинтезу (при поточних CO₂, T та спектрі)</h2>
+            <p class="text-xs text-slate-500">Зелена лінія — нетто-виділення O₂ (P − R). Точка перетину з віссю 0 — точка світлової компенсації.</p>
+          </div>
+          <span class="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700" id="compPointBadge">Точка компенсації: —</span>
+        </div>
+        <div class="w-full overflow-x-auto">
+          <svg id="bioChart" viewBox="0 0 740 280" class="w-full h-auto bg-slate-50 rounded-2xl border border-slate-200"></svg>
+        </div>
+      </section>
+
+      <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Журнал експериментальних даних</h2>
+            <p class="text-xs text-slate-500">Автоматично зберігається у браузері • Експорт для Слайду 4 «Живого Дослідницького Логу»</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="exportCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700 transition">
+              ⬇ Експортувати CSV (UTF-8)
+            </button>
+            <button type="button" onclick="clearLog()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition">
+              Очистити
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="bg-slate-100 text-slate-600 uppercase text-[11px] tracking-wider">
+              <tr>
+                <th class="px-3 py-3 font-bold">#</th>
+                <th class="px-3 py-3 font-bold">Освітл. (I)</th>
+                <th class="px-3 py-3 font-bold">CO₂ (ppm)</th>
+                <th class="px-3 py-3 font-bold">T (°C)</th>
+                <th class="px-3 py-3 font-bold">Спектр</th>
+                <th class="px-3 py-3 font-bold">P (O₂)</th>
+                <th class="px-3 py-3 font-bold">R (O₂)</th>
+                <th class="px-3 py-3 font-bold">Нетто (P−R)</th>
+              </tr>
+            </thead>
+            <tbody id="logTableBody" class="divide-y divide-slate-200 bg-white">
+              <tr>
+                <td colspan="8" class="px-4 py-6 text-center text-slate-400">Поки немає записів. Перейдіть на вкладку «Віртуальна лабораторія» та натисніть «+ Записати вимірювання».</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ВКЛАДКА 3: ANTI-AI REFLECTIVE DEBUGGING -->
+    <div id="panel-debug" class="hidden space-y-6">
+      <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold uppercase">Anti-AI Design • Reflective Debugging</span>
+          <h2 class="text-xl font-bold text-slate-900">Пастка від ШІ: «ШІ-Опонент» (знайди 3 помилки)</h2>
+        </div>
+
+        <div class="bg-slate-900 text-slate-100 rounded-2xl p-5 border border-slate-800 space-y-2">
+          <div class="text-xs font-bold text-emerald-400 uppercase">Згенерований ШІ «науковий звіт» (містить приховані галюцинації):</div>
+          <p class="text-sm sm:text-base leading-relaxed italic text-slate-200">
+            «Рослини здійснюють клітинне дихання виключно вночі, коли зупиняється фотосинтез. Найкраще хлорофіл поглинає зелене світло, тому в зеленій лампі фотосинтез досягає максимуму. А підвищення температури до +45 °C безмежно прискорює фотосинтез, оскільки ферменти стають активнішими.»
+          </p>
+        </div>
+
+        <div id="quizBox" class="space-y-3">
+          <label class="flex items-start gap-3 p-3.5 rounded-2xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input type="checkbox" value="err1" class="mt-1 w-4 h-4 accent-emerald-600" />
+            <span class="text-sm text-slate-800">1. «Рослини здійснюють клітинне дихання виключно вночі.»</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-2xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input type="checkbox" value="ok1" class="mt-1 w-4 h-4 accent-emerald-600" />
+            <span class="text-sm text-slate-800">2. «Точка світлової компенсації настає, коли швидкість фотосинтезу дорівнює швидкості клітинного дихання.»</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-2xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input type="checkbox" value="err2" class="mt-1 w-4 h-4 accent-emerald-600" />
+            <span class="text-sm text-slate-800">3. «Найкраще хлорофіл поглинає зелене світло, тому фотосинтез у ньому максимальний.»</span>
+          </label>
+          <label class="flex items-start gap-3 p-3.5 rounded-2xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <input type="checkbox" value="err3" class="mt-1 w-4 h-4 accent-emerald-600" />
+            <span class="text-sm text-slate-800">4. «Підвищення температури до +45 °C безмежно прискорює фотосинтез.»</span>
+          </label>
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+          <button type="button" onclick="checkQuiz()" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition">
+            Перевірити мій аудит
+          </button>
+          <button type="button" onclick="resetQuiz()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200 transition">
+            Скинути
+          </button>
+        </div>
+
+        <div id="quizFeedback" class="hidden rounded-2xl p-4 border text-sm space-y-2"></div>
+      </section>
+    </div>
+
+    <!-- ВКЛАДКА 4: МЕТОДИКА ДЛЯ ВЧИТЕЛЯ -->
+    <div id="panel-teacher" class="hidden space-y-6">
+      <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4 text-sm text-slate-700 leading-relaxed">
+        <h2 class="text-lg font-bold text-slate-900">Методичний паспорт уроку (для розділів 2–3 магістерської роботи)</h2>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li><strong>Клас та предмет:</strong> 10–11 класи (біологія, інтегрований природничий курс НУШ, міжпредметні зв’язки з хімією та екологією).</li>
+          <li><strong>Таксономія Блума:</strong> Аналіз та Оцінка (інтерпретація лімітуючих факторів, виявлення помилок у ШІ-звіті).</li>
+          <li><strong>Таксономія SOLO:</strong> Взаємопов’язаний рівень (поєднання світлової фази, циклу Кальвіна, температури та газообміну в єдину модель).</li>
+          <li><strong>Сценарій використання (45 хв):</strong>
+            5 хв — актуалізація; 20 хв — дослідження у симуляторі та заповнення таблиці CSV (Слайд 4 «Живого Логу»);
+            12 хв — «Сліпий дослід» + Reflective Debugging («ШІ-Опонент»); 8 хв — рефлексія <code>/exitticket</code>.</li>
+        </ul>
+      </section>
+    </div>
+
+    <footer class="text-center text-xs text-slate-400 py-4 border-t border-slate-200">
+      STEM-хаб природничих наук (10–11 класи) • Парний симулятор для вчителя: teacher/05-bioenergetics-sim.html
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'bioenergetics_sim_log_v1';
+    let logs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let blindMode = false;
+    let blindTarget = '';
+
+    const SPECTRUM_META = {
+      white: { label: 'Білий', eff: 1.00, beam: '#fde047' },
+      red:   { label: 'Червоний', eff: 1.08, beam: '#f87171' },
+      blue:  { label: 'Синій', eff: 0.96, beam: '#60a5fa' },
+      green: { label: 'Зелений', eff: 0.25, beam: '#4ade80' }
+    };
+
+    function switchTab(name) {
+      ['lab', 'chart', 'debug', 'teacher'].forEach(t => {
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== name);
+        document.getElementById('tab-' + t).classList.toggle('active', t === name);
+      });
+      if (name === 'chart') renderChart();
+    }
+
+    // Математична модель фотосинтезу та дихання (мкмоль O2 / хв)
+    function computeBio(I, co2, T, specKey) {
+      const spec = SPECTRUM_META[specKey] || SPECTRUM_META.white;
+
+      // Світловий фактор (крива Міхаеліса-Ментен)
+      const fLight = (I * spec.eff) / (I * spec.eff + 280);
+      // CO2 фактор
+      const fCO2 = Math.max(0, (co2 - 30) / (co2 + 260));
+      // Температурний фактор (оптимум ~25 °C, денатурація ферментів при >35 °C)
+      let fTemp = Math.exp(-Math.pow((T - 25) / 13.5, 2));
+      if (T > 36) fTemp *= Math.max(0.08, 1 - (T - 36) * 0.09);
+
+      const Pmax = 42.0; // максимальна швидкість валового фотосинтезу
+      const P = Pmax * fLight * fCO2 * fTemp;
+
+      // Клітинне дихання (відбувається постійно, зростає з температурою за правилом Вант-Гоффа)
+      const R = 3.2 * Math.pow(1.65, (T - 20) / 10);
+
+      const net = P - R;
+      // Умовний вихід АТФ для ілюстрації енергетичного балансу
+      const atp = Math.round(Math.max(0, P * 3) + R * 2);
+
+      // Лімітуючий фактор
+      const factors = [
+        { name: 'Освітленість', val: fLight },
+        { name: 'Дефіцит CO₂', val: fCO2 },
+        { name: 'Температура', val: fTemp }
+      ];
+      if (specKey === 'green') factors.push({ name: 'Зелений спектр', val: 0.22 });
+      factors.sort((a, b) => a.val - b.val);
+
+      return { P, R, net, atp, limiting: factors[0].name };
+    }
+
+    function updateSim() {
+      const I = Number(document.getElementById('lightSlider').value);
+      const co2 = Number(document.getElementById('co2Slider').value);
+      const T = Number(document.getElementById('tempSlider').value);
+      const specKey = document.getElementById('spectrumSelect').value;
+
+      document.getElementById('lightVal').textContent = I;
+      document.getElementById('co2Val').textContent = co2;
+      document.getElementById('tempVal').textContent = T;
+
+      const res = computeBio(I, co2, T, specKey);
+      document.getElementById('mPhoto').textContent = res.P.toFixed(1);
+      document.getElementById('mResp').textContent = res.R.toFixed(1);
+      document.getElementById('mNet').textContent = (res.net >= 0 ? '+' : '') + res.net.toFixed(1);
+      document.getElementById('mATP').textContent = res.atp;
+      document.getElementById('headerBalance').textContent = (res.net >= 0 ? '+' : '') + res.net.toFixed(1);
+
+      const dot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+      if (res.net > 0.8) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        statusText.textContent = 'Активний фотосинтез: виділення O₂ переважає дихання';
+      } else if (res.net >= -0.8) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        statusText.textContent = 'Точка світлової компенсації: P ≈ R (нульовий газообмін)';
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400';
+        statusText.textContent = 'Переважає клітинне дихання: рослина поглинає O₂';
+      }
+
+      document.getElementById('limitingBadge').textContent = blindMode
+        ? 'Лімітує: ??? (визначте!)'
+        : 'Лімітує: ' + res.limiting;
+
+      // Лампа та промінь
+      const spec = SPECTRUM_META[specKey];
+      const beamOp = I === 0 ? 0 : Math.min(0.42, 0.06 + (I / 1500) * 0.36);
+      const beam = document.getElementById('lightBeam');
+      beam.setAttribute('fill', spec.beam);
+      beam.setAttribute('opacity', beamOp.toFixed(2));
+      document.getElementById('lampBulb').setAttribute('fill', I === 0 ? '#334155' : spec.beam);
+
+      // Бульбашки O2
+      updateBubbles(res.net);
+    }
+
+    function updateBubbles(net) {
+      const layer = document.getElementById('bubblesLayer');
+      layer.innerHTML = '';
+      if (net <= 0.3) return;
+      const count = Math.min(12, Math.max(1, Math.round(net / 2.2)));
+      for (let i = 0; i < count; i++) {
+        const cx = 315 + (i * 19) % 52;
+        const cy = 190 - (i * 13) % 70;
+        const r = 3 + (i % 3);
+        const delay = (i * 0.28).toFixed(2);
+        layer.innerHTML += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#bae6fd" opacity="0.85" class="bubble" style="animation-delay:${delay}s" />`;
+      }
+    }
+
+    function applyPreset(name) {
+      if (name === 'night') {
+        document.getElementById('lightSlider').value = 0;
+        document.getElementById('co2Slider').value = 420;
+        document.getElementById('tempSlider').value = 18;
+        document.getElementById('spectrumSelect').value = 'white';
+      } else if (name === 'comp') {
+        document.getElementById('lightSlider').value = 75;
+        document.getElementById('co2Slider').value = 420;
+        document.getElementById('tempSlider').value = 25;
+        document.getElementById('spectrumSelect').value = 'white';
+      } else if (name === 'opt') {
+        document.getElementById('lightSlider').value = 1000;
+        document.getElementById('co2Slider').value = 800;
+        document.getElementById('tempSlider').value = 25;
+        document.getElementById('spectrumSelect').value = 'red';
+      } else if (name === 'heat') {
+        document.getElementById('lightSlider').value = 900;
+        document.getElementById('co2Slider').value = 420;
+        document.getElementById('tempSlider').value = 43;
+        document.getElementById('spectrumSelect').value = 'white';
+      }
+      updateSim();
+    }
+
+    function toggleBlindMode() {
+      blindMode = !blindMode;
+      const btn = document.getElementById('blindBtn');
+      const box = document.getElementById('blindBox');
+      document.getElementById('blindFeedback').textContent = '';
+
+      if (blindMode) {
+        btn.textContent = '🎲 Сліпий дослід: УВІМК';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-bold hover:bg-amber-600 transition';
+        box.classList.remove('hidden');
+        const modes = ['light', 'co2', 'temp', 'green'];
+        blindTarget = modes[Math.floor(Math.random() * modes.length)];
+        if (blindTarget === 'light') {
+          document.getElementById('lightSlider').value = 50;
+          document.getElementById('co2Slider').value = 800;
+          document.getElementById('tempSlider').value = 25;
+          document.getElementById('spectrumSelect').value = 'white';
+        } else if (blindTarget === 'co2') {
+          document.getElementById('lightSlider').value = 1100;
+          document.getElementById('co2Slider').value = 70;
+          document.getElementById('tempSlider').value = 25;
+          document.getElementById('spectrumSelect').value = 'white';
+        } else if (blindTarget === 'temp') {
+          document.getElementById('lightSlider').value = 1000;
+          document.getElementById('co2Slider').value = 700;
+          document.getElementById('tempSlider').value = 44;
+          document.getElementById('spectrumSelect').value = 'white';
+        } else {
+          document.getElementById('lightSlider').value = 1000;
+          document.getElementById('co2Slider').value = 700;
+          document.getElementById('tempSlider').value = 25;
+          document.getElementById('spectrumSelect').value = 'green';
+        }
+      } else {
+        btn.textContent = '🎲 Сліпий дослід: ВИМК';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold hover:bg-amber-200 transition';
+        box.classList.add('hidden');
+      }
+      updateSim();
+    }
+
+    function checkBlindFactor() {
+      const guess = document.getElementById('blindGuess').value;
+      const fb = document.getElementById('blindFeedback');
+      if (!guess) {
+        fb.textContent = 'Оберіть варіант зі списку.';
+        fb.className = 'text-xs font-semibold text-rose-600';
+        return;
+      }
+      if (guess === blindTarget) {
+        fb.textContent = '✅ Точно! Ви правильно визначили лімітуючий фактор середовища.';
+        fb.className = 'text-xs font-semibold text-emerald-700';
+      } else {
+        fb.textContent = '❌ Спробуйте ще раз: зверніть увагу на положення повзунків та спектр світла.';
+        fb.className = 'text-xs font-semibold text-rose-600';
+      }
+    }
+
+    function renderChart() {
+      const svg = document.getElementById('bioChart');
+      const co2 = Number(document.getElementById('co2Slider').value);
+      const T = Number(document.getElementById('tempSlider').value);
+      const specKey = document.getElementById('spectrumSelect').value;
+
+      const W = 740, H = 280;
+      const padL = 56, padR = 24, padT = 24, padB = 42;
+      const pW = W - padL - padR, pH = H - padT - padB;
+      const yMin = -15, yMax = 35;
+
+      const xOf = I => padL + (I / 1500) * pW;
+      const yOf = val => padT + pH - ((val - yMin) / (yMax - yMin)) * pH;
+
+      let out = '';
+      for (let yv = -15; yv <= 35; yv += 10) {
+        const y = yOf(yv);
+        out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${yv === 0 ? '#334155' : '#e2e8f0'}" stroke-dasharray="${yv === 0 ? '5 4' : ''}" />`;
+        out += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#475569">${yv}</text>`;
+      }
+      for (let I = 0; I <= 1500; I += 300) {
+        const x = xOf(I);
+        out += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="#e2e8f0" />`;
+        out += `<text x="${x}" y="${H - padB + 16}" text-anchor="middle" font-size="11" fill="#475569">${I}</text>`;
+      }
+      out += `<text x="${padL + pW / 2}" y="${H - 6}" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">Освітленість I, мкмоль/(м²·с)</text>`;
+      out += `<text x="15" y="${padT + pH / 2}" text-anchor="middle" font-size="12" font-weight="600" fill="#334155" transform="rotate(-90 15 ${padT + pH / 2})">Нетто O₂ (мкмоль/хв)</text>`;
+
+      let d = '';
+      let compI = null;
+      let prevNet = null;
+      for (let I = 0; I <= 1500; I += 25) {
+        const r = computeBio(I, co2, T, specKey);
+        if (prevNet !== null && prevNet < 0 && r.net >= 0 && compI === null) compI = I;
+        prevNet = r.net;
+        const clamped = Math.max(yMin, Math.min(yMax, r.net));
+        d += `${I === 0 ? 'M' : 'L'} ${xOf(I).toFixed(1)} ${yOf(clamped).toFixed(1)} `;
+      }
+      out += `<path d="${d}" fill="none" stroke="#10b981" stroke-width="3" />`;
+
+      logs.forEach(pt => {
+        const clamped = Math.max(yMin, Math.min(yMax, pt.net));
+        out += `<circle cx="${xOf(pt.I)}" cy="${yOf(clamped)}" r="4.5" fill="#0284c7" stroke="#fff" stroke-width="1.5" />`;
+      });
+
+      svg.innerHTML = out;
+      document.getElementById('compPointBadge').textContent = compI !== null
+        ? `Точка компенсації: ~${compI} мкмоль/(м²·с)`
+        : 'Точка компенсації: поза діапазоном';
+    }
+
+    function recordMeasurement() {
+      const I = Number(document.getElementById('lightSlider').value);
+      const co2 = Number(document.getElementById('co2Slider').value);
+      const T = Number(document.getElementById('tempSlider').value);
+      const specKey = document.getElementById('spectrumSelect').value;
+      const r = computeBio(I, co2, T, specKey);
+
+      logs.push({
+        I, co2, T,
+        spec: SPECTRUM_META[specKey].label,
+        P: Number(r.P.toFixed(1)),
+        R: Number(r.R.toFixed(1)),
+        net: Number(r.net.toFixed(1))
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+      renderLog();
+    }
+
+    function renderLog() {
+      const tbody = document.getElementById('logTableBody');
+      if (logs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-6 text-center text-slate-400">Поки немає записів. Перейдіть на вкладку «Віртуальна лабораторія» та натисніть «+ Записати вимірювання».</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = logs.map((l, i) => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 text-slate-500">${i + 1}</td>
+          <td class="px-3 py-2 font-mono font-semibold">${l.I}</td>
+          <td class="px-3 py-2 font-mono">${l.co2}</td>
+          <td class="px-3 py-2 font-mono">${l.T}</td>
+          <td class="px-3 py-2">${l.spec}</td>
+          <td class="px-3 py-2 font-mono text-emerald-700">${l.P.toFixed(1)}</td>
+          <td class="px-3 py-2 font-mono text-rose-700">${l.R.toFixed(1)}</td>
+          <td class="px-3 py-2 font-mono font-bold text-sky-700">${l.net >= 0 ? '+' : ''}${l.net.toFixed(1)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function clearLog() {
+      logs = [];
+      localStorage.removeItem(STORAGE_KEY);
+      renderLog();
+      renderChart();
+    }
+
+    function exportCSV() {
+      if (logs.length === 0) return;
+      const header = ['№', 'Освітленість (I)', 'CO2 (ppm)', 'Температура (C)', 'Спектр', 'Фотосинтез P', 'Дихання R', 'Нетто O2'];
+      const rows = logs.map((l, i) => [i + 1, l.I, l.co2, l.T, l.spec, l.P, l.R, l.net].join(';'));
+      const csv = '\uFEFF' + [header.join(';'), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '05-bioenergetics-log.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function checkQuiz() {
+      const checked = Array.from(document.querySelectorAll('#quizBox input:checked')).map(i => i.value);
+      const correct = ['err1', 'err2', 'err3'];
+      const found = checked.filter(v => correct.includes(v));
+      const wrong = checked.filter(v => !correct.includes(v));
+      const fb = document.getElementById('quizFeedback');
+      fb.classList.remove('hidden');
+
+      if (found.length === 3 && wrong.length === 0) {
+        fb.className = 'rounded-2xl p-4 border border-emerald-200 bg-emerald-50 text-emerald-900 text-sm space-y-1.5';
+        fb.innerHTML = `<div class="font-bold">✅ Відмінно! Ви знайшли всі 3 помилки ШІ як Senior Reviewer!</div>
+          <ul class="list-disc pl-5 space-y-1 text-emerald-800">
+            <li>Клітинне дихання відбувається <strong>цілодобово</strong>, а не лише вночі.</li>
+            <li>Хлорофіл найкраще поглинає <strong>червоне та синє</strong> світло, а зелене переважно відбиває.</li>
+            <li>При +45 °C ферменти фотосинтезу <strong>денатурують</strong>, тому швидкість процесу різко падає.</li>
+          </ul>`;
+      } else {
+        fb.className = 'rounded-2xl p-4 border border-amber-200 bg-amber-50 text-amber-900 text-sm';
+        fb.innerHTML = `🔎 Знайдено помилок: <strong>${found.length} з 3</strong>${wrong.length ? ` (обрано ${wrong.length} правильне твердження)` : ''}. Перевірте припущення у симуляторі (пресети «Ніч», «Тепловий стрес» та вибір зеленого спектра).`;
+      }
+    }
+
+    function resetQuiz() {
+      document.querySelectorAll('#quizBox input').forEach(i => i.checked = false);
+      document.getElementById('quizFeedback').classList.add('hidden');
+    }
+
+    renderLog();
+    updateSim();
+  </script>
+</body>
+</html>
